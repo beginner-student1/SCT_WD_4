@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Quiz Game</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Inter,Arial;background:linear-gradient(180deg,#111827,#1f2937);color:#f9fafb}
+    .card{width:min(500px,95vw);background:rgba(255,255,255,0.03);padding:28px;border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:18px}
+    h1{font-size:20px;margin:0;text-align:center}
+    .question{font-size:16px;font-weight:600}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .opt{background:transparent;border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:10px;text-align:left;cursor:pointer;transition:.15s}
+    .opt:hover{background:rgba(255,255,255,.05)}
+    .opt.selected{background:linear-gradient(90deg,#34d399,#10b981);color:#111827}
+    .btn{padding:10px 14px;border:0;border-radius:10px;cursor:pointer;font-weight:600}
+    .next{background:linear-gradient(90deg,#60a5fa,#3b82f6);color:#fff}
+    .restart{background:linear-gradient(90deg,#f87171,#ef4444);color:#fff}
+    .quit{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111827}
+    .score{font-size:18px;font-weight:700;text-align:center}
+    .actions{display:flex;justify-content:center;gap:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Quiz Game</h1>
+    <div id="quiz"></div>
+    <div class="actions">
+      <button id="nextBtn" class="btn next">Next</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData=[
+      {q:"What is the capital of France?",opts:["Berlin","Paris","Madrid","Rome"],ans:1},
+      {q:"2 + 2 * 2 = ?",opts:["6","8","4","10"],ans:0},
+      {q:"Which language runs in the browser?",opts:["Python","C++","JavaScript","Java"],ans:2},
+      {q:"Fill in the blank: CSS stands for Cascading ___ Sheets",opts:["Style","Script","System","Source"],ans:0}
+    ]
+    let current=0,score=0,selected=null
+    const quizEl=document.getElementById('quiz')
+    const nextBtn=document.getElementById('nextBtn')
+    const actionsEl=document.querySelector('.actions')
+
+    function loadQ(){
+      const item=quizData[current]
+      quizEl.innerHTML=`<div class='question'>${current+1}. ${item.q}</div>`+
+        `<div class='options'>${item.opts.map((o,i)=>`<div class='opt' data-i='${i}'>${o}</div>`).join('')}</div>`
+      selected=null
+      document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+        document.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'))
+        o.classList.add('selected')
+        selected=o.dataset.i
+      })
+    }
+
+    function showScore(){
+      quizEl.innerHTML=`<div class='score'>You scored ${score}/${quizData.length}</div>`
+      actionsEl.innerHTML=`<button id='restartBtn' class='btn restart'>Restart</button><button id='quitBtn' class='btn quit'>Quit</button>`
+      document.getElementById('restartBtn').onclick=()=>{current=0;score=0;actionsEl.innerHTML=`<button id='nextBtn' class='btn next'>Next</button>`;loadQ();attachNext()}
+      document.getElementById('quitBtn').onclick=()=>{quizEl.innerHTML='<div class="score">Thanks for playing! 👋</div>';actionsEl.innerHTML=''}
+    }
+
+    function attachNext(){
+      document.getElementById('nextBtn').onclick=()=>{
+        if(selected==null) return alert('Please select an option')
+        if(Number(selected)===quizData[current].ans) score++
+        current++
+        if(current<quizData.length) loadQ(); else showScore()
+      }
+    }
+
+    attachNext()
+    loadQ()
+  </script>
+</body>
+</html>
